@@ -7,8 +7,7 @@
 ## 从这里开始
 
 1. [架构与边界](ARCHITECTURE.md)：图、状态、持久化与安全边界。
-2. [演示脚本](DEMO.md)：按一次完整闭环讲清它解决什么问题。
-3. [验收证据](EVIDENCE.md)：十个固定场景与测试的逐项对应。
+2. [验收证据](EVIDENCE.md)：十个固定场景与测试的逐项对应。
 
 ## 选择 LangGraph 的理由
 
@@ -67,7 +66,7 @@ python -m uvicorn firefly_langgraph.api:create_app --factory --port 8001
 合同页。工作台只使用下方四个接口，`X-User-Id` 仍是合成演示身份。待审批的 CSRF
 token 仅保存在当前页面内存，不写入浏览器存储。
 
-演示时按 [DEMO.md](DEMO.md) 依次展示“创建 → 并行汇合 → 审批暂停 → 单次写入 → 脱敏历史”。
+工作台可完整执行“创建 → 并行汇合 → 审批暂停 → 单次写入 → 脱敏历史”闭环。
 
 ## HTTP 接口（合成离线演示）
 
