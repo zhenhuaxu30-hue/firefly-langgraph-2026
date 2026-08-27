@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="流萤 LangGraph 本地合成告警处置工作台" />
+    <title>流萤 LangGraph · 告警处置工作台</title>
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="流萤 LangGraph 工作台首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span><strong>流萤 LangGraph</strong><small>制造业告警处置 · 本地离线演示</small></span>
+        </a>
+        <div class="identity-control">
+          <label for="actor-select">演示身份</label>
+          <select id="actor-select">
+            <option value="alpha-viewer">Alpha 观察员 · 只读闭环</option>
+            <option value="alpha-operator" selected>Alpha 运维员 · 需要审批</option>
+            <option value="beta-viewer">Beta 观察员 · 隔离工作区</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">STATEGRAPH · PERSISTENCE · HUMAN REVIEW</p>
+          <h1>让一次告警处置<br />既可解释，也可恢复。</h1>
+          <p class="hero-copy">两个受限 specialist 并行读取设备和 SOP。高风险工单会在写入前暂停，等待人工选择批准、拒绝或编辑。</p>
+        </div>
+        <div class="scope-note"><span>●</span> 合成数据 / 本地 SQLite / 无 Live 模型</div>
+      </section>
+
+      <section class="workflow-card" aria-label="工作流示意">
+        <div class="workflow-label">当前工作流</div>
+        <ol class="flow">
+          <li>加载上下文</li><li>读取告警</li><li class="parallel">并行 specialist</li><li>综合建议</li><li>策略路由</li><li class="review">人工审批</li><li>幂等工单</li>
+        </ol>
+      </section>
+
+      <section class="control-grid">
+        <form id="run-form" class="panel start-panel">
+          <div class="panel-heading"><span class="step">01</span><div><h2>创建一次运行</h2><p>服务端生成 thread_id，并从身份推导 workspace。</p></div></div>
+          <label for="alarm-select">合成告警</label>
+          <select id="alarm-select">
+            <option value="alm-alpha-001">ALM-ALPHA-001 · 主轴轴承高温 · 96.4°C</option>
+            <option value="alm-beta-001">ALM-BETA-001 · 液压站油温异常 · 91.2°C</option>
+          </select>
+          <button class="primary" type="submit"><span>运行告警处置图</span><span aria-hidden="true">→</span></button>
+          <p class="helper">Alpha 运维员处理 Alpha 高等级告警时，会停在人工审批门。</p>
+        </form>
+
+        <section class="panel status-panel" aria-live="polite">
+          <div class="panel-heading"><span class="step">02</span><div><h2>运行状态</h2><p id="status-caption">尚未创建运行</p></div></div>
+          <div id="empty-state" class="empty-state"><span class="empty-orb"></span><p>选择一条告警后启动图运行。</p></div>
+          <div id="run-state" class="hidden">
+            <div class="status-line"><span id="status-badge" class="badge">等待</span><code id="thread-id">—</code></div>
+            <dl class="facts">
+              <div><dt>当前节点</dt><dd id="current-node">—</dd></div>
+              <div><dt>下一动作</dt><dd id="next-action">—</dd></div>
+              <div><dt>建议动作</dt><dd id="recommendation-action">—</dd></div>
+            </dl>
+            <div class="reason-box"><span>综合结论</span><p id="recommendation-reason">—</p><div id="citations" class="chips"></div></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="result-grid">
+        <section class="panel specialists-panel">
+          <div class="panel-heading"><span class="step">03</span><div><h2>并行 specialist 汇合</h2><p>两个子图只返回受限的结构化摘要。</p></div></div>
+          <div id="specialists" class="specialist-list"><p class="muted">运行后显示设备分析与 SOP 检索摘要。</p></div>
+        </section>
+
+        <section id="review-panel" class="panel review-panel hidden">
+          <div class="panel-heading"><span class="step">04</span><div><h2>人工审批门</h2><p>此处之前没有工单写入。</p></div></div>
+          <div class="draft-card"><span>待处理动作</span><strong id="review-action">—</strong><p id="draft-title">—</p><p id="draft-instructions" class="draft-instructions">—</p></div>
+          <div id="edit-fields" class="edit-fields hidden">
+            <label>工单标题<input id="edit-title" maxlength="200" /></label>
+            <label>处置说明<textarea id="edit-instructions" maxlength="2000" rows="3"></textarea></label>
+          </div>
+          <div class="review-actions">
+            <button id="approve-button" class="primary" type="button">批准并创建工单</button>
+            <button id="reject-button" class="secondary danger" type="button">拒绝</button>
+            <button id="edit-button" class="secondary" type="button">编辑后创建</button>
+          </div>
+          <p class="helper">重复提交同一 thread 不会创建第二张工单。</p>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-heading"><span class="step">05</span><div><h2>脱敏运行历史</h2><p>仅显示节点与状态转换。</p></div></div>
+          <ol id="history" class="history-list"><li class="muted">运行后显示状态转换。</li></ol>
+        </section>
+      </section>
+
+      <section id="work-order-panel" class="completion-panel hidden" aria-live="polite">
+        <span class="completion-icon">✓</span><div><p id="completion-title">运行已完成</p><strong id="work-order-id"></strong><p id="work-order-detail"></p></div>
+      </section>
+
+      <p id="notice" class="notice" role="status"></p>
+    </main>
+    <script src="/web/app.js" defer></script>
+  </body>
+</html>

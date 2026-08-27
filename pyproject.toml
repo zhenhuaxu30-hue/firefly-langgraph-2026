@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "firefly-langgraph"
+version = "0.1.0"
+description = "A bounded LangGraph workflow for manufacturing alarm analysis."
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "langgraph>=1.0,<2.0",
+    "langgraph-checkpoint>=4.1,<5.0",
+    "langgraph-checkpoint-sqlite>=3.1,<4.0",
+    "uvicorn>=0.30,<1.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "httpx2>=2.0,<3.0",
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+firefly_langgraph = ["web/*.css", "web/*.html", "web/*.js"]
